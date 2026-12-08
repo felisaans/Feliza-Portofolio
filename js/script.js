@@ -533,329 +533,242 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // =========================================================
-// KUCING PIXEL HITAM-PUTIH — jalan-jalan bebas ke atas/bawah/kiri/kanan,
-// sesekali berhenti & duduk diam. Klik = mengeong, tahan & geser = diangkat
-// lalu dijatuhkan di tempat baru. Sprite digambar dari peta karakter 16x16.
-// BLACK & WHITE PIXEL CAT — wanders freely up/down/left/right and sometimes
-// stops to sit still. Tap = meow, press & drag = picked up and dropped elsewhere.
-// Sprites are drawn from 16x16 character maps.
+// DUA KUCING PIXEL — hitam & putih, bisa di-drag & drop ke mana saja di layar.
+// Sprite digambar dari peta karakter 16x16 (3 frame: idle, kedip + ekor, diangkat).
+// Posisi terakhir disimpan di localStorage (kalau tersedia).
+// Keyboard: fokus ke kucing, lalu tekan tombol panah untuk menggeser.
+// TWO PIXEL CATS — black & white, drag & drop anywhere on screen.
+// Sprites are drawn from 16x16 character maps (3 frames: idle, blink + tail, held).
+// The last position is kept in localStorage (when available).
+// Keyboard: focus a cat, then use the arrow keys to move it.
 // =========================================================
 document.addEventListener('DOMContentLoaded', () => {
-  const cat = document.getElementById('pixelCat');
-  const sprite = cat && cat.querySelector('.cat-sprite');
-  if (!cat || !sprite) return;
-
-  // . = kosong, O = garis tepi, B = bulu hitam, W = bulu putih, P = pink, E = mata, N = hidung
-  // . = empty, O = outline, B = black fur, W = white fur, P = pink, E = eye, N = nose
+  // . = kosong, O = garis tepi, F = badan, P = telinga dalam, E = mata, N = hidung, M = mulut
   const FRAMES = [
-    // 0 side_walk_a
-    [
+    [ // 0 idle, ekor naik / idle, tail up
       '................',
-      '..........O..O..',
-      '.........OBOOBO.',
-      '.........OBBBBBO',
-      '.........OBBEBBO',
-      '.........OBWWWWO',
-      '..OOOOOOOOBWWNO.',
-      '.OBBBBBBBBBWWWO.',
-      'OBBBBBBBBBBWWO..',
-      'OBBBBBBBBBBWWO..',
-      '.OBBBBBBBBBBO...',
-      '..OBBBBBBBBBO...',
-      '..OBO.OBO.OWO...',
-      '..OWO.OBO.OWO...',
-      '..OOO.OOO.OOO...',
-      '................'
+      '..OO........OO..',
+      '..OPO......OPO..',
+      '..OPPOOOOOOPPO..',
+      '..OFFFFFFFFFFO..',
+      '.OFFFFFFFFFFFFO.',
+      '.OFFEEFFFFEEFFO.',
+      '.OFFEEFFFFEEFFO.',
+      '.OFFFFFNNFFFFFO.',
+      '.OFFFFFFFFFFFFO.',
+      '..OFFFFFFFFFFO..',
+      '..OOFFFFFFFFOO.O',
+      '..OFFFFFFFFFFO.O',
+      '..OFFFFFFFFFFOOO',
+      '..OFFOFFFFOFFO..',
+      '..OOOOOOOOOOOO..'
     ],
-    // 1 side_walk_b
-    [
+    [ // 1 kedip, ekor turun / blink, tail down
       '................',
-      '..........O..O..',
-      '.........OBOOBO.',
-      '.........OBBBBBO',
-      '.........OBBEBBO',
-      '.........OBWWWWO',
-      '..OOOOOOOOBWWNO.',
-      '.OBBBBBBBBBWWWO.',
-      'OBBBBBBBBBBWWO..',
-      'OBBBBBBBBBBWWO..',
-      '.OBBBBBBBBBBO...',
-      '..OBBBBBBBBBO...',
-      '...OBO..OBO.OWO.',
-      '...OBO..OBO.OWO.',
-      '...OOO..OOO.OOO.',
-      '................'
+      '..OO........OO..',
+      '..OPO......OPO..',
+      '..OPPOOOOOOPPO..',
+      '..OFFFFFFFFFFO..',
+      '.OFFFFFFFFFFFFO.',
+      '.OFFFFFFFFFFFFO.',
+      '.OFFOOFFFFOOFFO.',
+      '.OFFFFFNNFFFFFO.',
+      '.OFFFFFFFFFFFFO.',
+      '..OFFFFFFFFFFO..',
+      '..OOFFFFFFFFOO..',
+      '..OFFFFFFFFFFO..',
+      '..OFFFFFFFFFFOO.',
+      '..OFFOFFFFOFFO.O',
+      '..OOOOOOOOOOOOOO'
     ],
-    // 2 side_sit
-    [
+    [ // 2 diangkat: mata lebar, mulut, kaki menggantung / held: wide eyes, mouth, dangling paws
       '................',
-      '..........O..O..',
-      '.........OBOOBO.',
-      '.........OBBBBBO',
-      '.........OBBEBBO',
-      '.........OBWWWWO',
-      '.........OBWWNO.',
-      '........OBBWWWO.',
-      '.......OBBBWWWO.',
-      '......OBBBBBWWO.',
-      '.....OBBBBBBWWO.',
-      '....OBBBBBBBBWO.',
-      '.OO.OBBBBBBBBBO.',
-      'OBBOOBBBBBBBBBO.',
-      'OBBBBBBBBBBWWWO.',
-      '.OOOOOOOOOOOOOO.'
-    ],
-    // 3 front_walk_a
-    [
-      '................',
-      '...OO......OO...',
-      '...OBO....OBO...',
-      '..OBBBOOOOBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBEBBBBEBBO..',
-      '..OBBBBWWBBBBO..',
-      '..OBBBWWNWWBBO..',
-      '...OBBWWWWWBO...',
-      '...OBBWWWWWBO...',
-      '..OBBBWWWWWBBO..',
-      '..OBBBWWWWWBBO..',
-      '..OBBBWWWWWBBO..',
-      '..OWWO.WWWOBBO..',
-      '...OOO.OOOOOO...',
-      '................'
-    ],
-    // 4 front_walk_b
-    [
-      '................',
-      '...OO......OO...',
-      '...OBO....OBO...',
-      '..OBBBOOOOBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBEBBBBEBBO..',
-      '..OBBBBWWBBBBO..',
-      '..OBBBWWNWWBBO..',
-      '...OBBWWWWWBO...',
-      '...OBBWWWWWBO...',
-      '..OBBBWWWWWBBO..',
-      '..OBBBWWWWWBBO..',
-      '..OBBBWWWWWBBO..',
-      '..OBBO.WWWOWWO..',
-      '...OOOOOOO.OOO..',
-      '................'
-    ],
-    // 5 front_sit
-    [
-      '................',
-      '...OO......OO...',
-      '...OBO....OBO...',
-      '..OBBBOOOOBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBEBBBBEBBO..',
-      '..OBBBBWWBBBBO..',
-      '..OBBBWWNWWBBO..',
-      '...OBBWWWWWBO...',
-      '...OBBWWWWWBO...',
-      '..OBBBWWWWWBBO..',
-      '.OBBBBWWWWWBBBO.',
-      '.OBBBBWWWWWBBBO.',
-      '.OBBBWWWWWWWBBO.',
-      '..OWWOOOOOOOWWO.',
-      '...OOO.....OOO..'
-    ],
-    // 6 back_walk_a
-    [
-      '................',
-      '...OO......OO...',
-      '...OBO....OBO...',
-      '..OBBBOOOOBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBBBBBBBBBO..',
-      '...OBBBBBBBBO...',
-      '...OBBBBBBBBO...',
-      '..OBBBBBBBBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OWWO.OBBBBBO..',
-      '...OOO.OOOOOO...',
-      '................'
-    ],
-    // 7 back_walk_b
-    [
-      '................',
-      '...OO......OO...',
-      '...OBO....OBO...',
-      '..OBBBOOOOBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBBBBBBBBBO..',
-      '...OBBBBBBBBO...',
-      '...OBBBBBBBBO...',
-      '..OBBBBBBBBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBBBBBBBBBO..',
-      '..OBBBBBO.OWWO..',
-      '...OOOOOO.OOO...',
-      '................'
+      '..OO........OO..',
+      '..OPO......OPO..',
+      '..OPPOOOOOOPPO..',
+      '..OFFFFFFFFFFO..',
+      '.OFFFFFFFFFFFFO.',
+      '.OFEEFFFFFFEEFO.',
+      '.OFEEFFFFFFEEFO.',
+      '.OFFFFFNNFFFFFO.',
+      '.OFFFFFMMFFFFFO.',
+      '..OFFFFFFFFFFO..',
+      '..OOFFFFFFFFOO..',
+      '..OFFFFFFFFFFO..',
+      '..OFFFFFFFFFFO..',
+      '..OFFOFFFFOFFO..',
+      '..OO.OO..OO.OO..'
     ]
   ];
-  const F = { sideA: 0, sideB: 1, sideSit: 2, frontA: 3, frontB: 4, frontSit: 5, backA: 6, backB: 7 };
-  const PAL = { O: '#14101a', B: '#2d2735', W: '#ffffff', P: '#ff9fc0', E: '#ffe27a', N: '#ff8fb5' };
+  const PALETTES = {
+    black: { O: '#14101a', F: '#2d2735', P: '#ff9fc0', E: '#ffe27a', N: '#ff9fc0', M: '#ff6f9c' },
+    white: { O: '#4a3f55', F: '#ffffff', P: '#ffc6da', E: '#4a3f55', N: '#ff9fc0', M: '#ff6f9c' }
+  };
 
-  const n = FRAMES.length;
-  let rects = '';
-  FRAMES.forEach((rows, f) => {
-    rows.forEach((row, y) => {
-      let x = 0;
-      while (x < 16) {
-        const c = row[x];
-        if (c === '.') { x++; continue; }
-        let e = x;
-        while (e < 16 && row[e] === c) e++;
-        rects += `<rect x="${f * 16 + x}" y="${y}" width="${e - x}" height="1" fill="${PAL[c]}"/>`;
-        x = e;
+  function spriteSheet(pal) {
+    let rects = '';
+    FRAMES.forEach((rows, f) => {
+      rows.forEach((row, y) => {
+        let x = 0;
+        while (x < 16) {
+          const c = row[x];
+          if (c === '.') { x++; continue; }
+          let e = x;
+          while (e < 16 && row[e] === c) e++;
+          rects += `<rect x="${f * 16 + x}" y="${y}" width="${e - x}" height="1" fill="${pal[c]}"/>`;
+          x = e;
+        }
+      });
+    });
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16" shape-rendering="crispEdges">${rects}</svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  }
+
+  const SIZE = 64;
+  const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* abaikan / ignore */ } }
+  };
+
+  document.querySelectorAll('.cat').forEach((cat, i) => {
+    const kind = cat.dataset.cat;
+    const key = 'cat-pos-' + kind;
+    cat.style.backgroundImage = spriteSheet(PALETTES[kind]);
+    cat.dataset.say = kind === 'black' ? 'meow!' : 'mew~';
+    cat.tabIndex = 0;
+
+    const maxX = () => Math.max(0, window.innerWidth - SIZE);
+    const maxY = () => Math.max(0, window.innerHeight - SIZE);
+    const place = (x, y) => {
+      cat.style.left = clamp(x, 0, maxX()) + 'px';
+      cat.style.top = clamp(y, 0, maxY()) + 'px';
+    };
+    const pos = () => ({ x: parseFloat(cat.style.left) || 0, y: parseFloat(cat.style.top) || 0 });
+
+    // Posisi awal: pojok bawah (hitam kiri, putih kanan), atau posisi tersimpan
+    // Initial spot: bottom corners (black left, white right), or the saved spot
+    const saved = store.get(key);
+    if (saved && typeof saved.rx === 'number') place(saved.rx * maxX(), saved.ry * maxY());
+    else place(kind === 'black' ? 16 : window.innerWidth - SIZE - 16, window.innerHeight - SIZE - 24 - i * 0);
+
+    const save = () => {
+      const p = pos();
+      store.set(key, { rx: maxX() ? p.x / maxX() : 0, ry: maxY() ? p.y / maxY() : 0 }); // relatif, tahan resize / relative, survives resize
+    };
+
+    let drag = null;
+    let meowTimer = 0;
+
+    cat.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      const p = pos();
+      drag = { id: e.pointerId, dx: e.clientX - p.x, dy: e.clientY - p.y, sx: e.clientX, sy: e.clientY, moved: false };
+      cat.setPointerCapture(e.pointerId);
+      cat.classList.remove('is-drop');
+      cat.classList.add('is-dragging');
+    });
+    cat.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 4) drag.moved = true;
+      place(e.clientX - drag.dx, e.clientY - drag.dy);
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      cat.releasePointerCapture(e.pointerId);
+      cat.classList.remove('is-dragging');
+      void cat.offsetWidth; // restart animasi jatuh / restart the drop animation
+      cat.classList.add('is-drop');
+      if (!drag.moved) {
+        // Tap tanpa geser = kucing mengeong / a tap without moving = the cat meows
+        cat.classList.add('is-meow');
+        clearTimeout(meowTimer);
+        meowTimer = setTimeout(() => cat.classList.remove('is-meow'), 900);
+      } else {
+        save();
+      }
+      drag = null;
+    };
+    cat.addEventListener('pointerup', end);
+    cat.addEventListener('pointercancel', end);
+    cat.addEventListener('animationend', (e) => { if (e.animationName === 'catDrop') cat.classList.remove('is-drop'); });
+
+    // Keyboard
+    cat.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 64 : 16;
+      const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      if (moves[e.key]) {
+        e.preventDefault();
+        const p = pos();
+        place(p.x + moves[e.key][0], p.y + moves[e.key][1]);
+        save();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        cat.classList.add('is-meow');
+        clearTimeout(meowTimer);
+        meowTimer = setTimeout(() => cat.classList.remove('is-meow'), 900);
       }
     });
-  });
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n * 16} 16" shape-rendering="crispEdges">${rects}</svg>`;
-  sprite.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 
-  const SIZE = 64;           // ukuran kucing di layar / on-screen cat size (px)
-  const SPEED = 62;          // GANTI DI SINI: kecepatan jalan / walking speed (px per detik)
-  const STEP_MS = 170;       // GANTI DI SINI: kecepatan ganti kaki / leg-swap interval (ms)
-  const WALK_S = [1.6, 4.2]; // lama sekali jalan / how long one walk lasts (s)
-  const SIT_S = [2.8, 6.5];  // lama duduk / how long a sit lasts (s)
-  const SIT_CHANCE = 0.4;    // peluang duduk setelah berjalan / chance to sit after a walk
-  const rand = (a, b) => a + Math.random() * (b - a);
-  const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const DIRS = { right: [1, 0], left: [-1, 0], down: [0, 1], up: [0, -1] };
+    // Jaga kucing tetap di dalam layar saat ukuran jendela berubah
+    // Keep the cat on screen when the window is resized
+    window.addEventListener('resize', () => {
+      const s = store.get(key);
+      if (s && typeof s.rx === 'number') place(s.rx * maxX(), s.ry * maxY());
+      else { const p = pos(); place(p.x, p.y); }
+    });
 
-  const maxX = () => Math.max(0, window.innerWidth - SIZE);
-  const maxY = () => Math.max(0, window.innerHeight - SIZE);
+    // ---------------------------------------------------------
+    // JALAN-JALAN SENDIRI: kucing berjalan bebas atas/bawah/kiri/kanan,
+    // sesekali berhenti & duduk diam. Diam saat diangkat (drag).
+    // WANDERING: the cat walks freely up/down/left/right and sometimes
+    // stops to sit still. Pauses while being dragged.
+    // ---------------------------------------------------------
+    const SPEED = 58;          // GANTI DI SINI: kecepatan jalan / walking speed (px per detik)
+    const WALK_S = [1.5, 4];   // lama sekali jalan / one walk (s)
+    const SIT_S = [2.5, 6];    // lama duduk / one sit (s)
+    const SIT_CHANCE = 0.4;    // peluang duduk setelah jalan / chance to sit after a walk
+    const DIRS = { right: [1, 0], left: [-1, 0], down: [0, 1], up: [0, -1] };
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let mode = 'sit', dir = 'right', timeLeft = rand(1, 3) + i * 1.5, wasDrag = false, last = performance.now();
 
-  let x = rand(0, maxX()), y = rand(0, maxY());
-  let dir = 'right';
-  let mode = 'sit';          // 'walk' | 'sit' | 'held'
-  let timeLeft = rand(1, 2); // detik sebelum ganti aksi / seconds before switching action
-  let stepClock = 0, stepOn = false;
-  let drag = null, meowTimer = 0, last = performance.now();
+    const startWalk = () => {
+      const p = pos();
+      const room = { right: maxX() - p.x, left: p.x, down: maxY() - p.y, up: p.y };
+      const open = Object.keys(DIRS).filter((d) => room[d] > 80);
+      const pool = open.length ? open : Object.keys(DIRS);
+      dir = pool[Math.floor(Math.random() * pool.length)];
+      mode = 'walk';
+      timeLeft = rand(WALK_S[0], WALK_S[1]);
+    };
+    const startSit = () => { mode = 'sit'; timeLeft = rand(SIT_S[0], SIT_S[1]); };
 
-  function render() {
-    cat.style.left = Math.round(x) + 'px';
-    cat.style.top = Math.round(y) + 'px';
-    let f;
-    if (mode === 'held') f = F.frontA;
-    else if (mode === 'sit') f = (dir === 'left' || dir === 'right') ? F.sideSit : F.frontSit;
-    else if (dir === 'up') f = stepOn ? F.backB : F.backA;
-    else if (dir === 'down') f = stepOn ? F.frontB : F.frontA;
-    else f = stepOn ? F.sideB : F.sideA;
-    sprite.style.backgroundPosition = `${-f * SIZE}px 0`;
-    sprite.style.setProperty('--flip', dir === 'left' ? -1 : 1);
-  }
-
-  // Pilih arah jalan yang masih punya ruang (hindari langsung nabrak tepi layar)
-  // Pick a walking direction that still has room (avoid walking straight into an edge)
-  function startWalk() {
-    const room = { right: maxX() - x, left: x, down: maxY() - y, up: y };
-    const open = Object.keys(DIRS).filter((d) => room[d] > 80);
-    const pool = open.length ? open : Object.keys(DIRS);
-    dir = pool[Math.floor(Math.random() * pool.length)];
-    mode = 'walk';
-    timeLeft = rand(WALK_S[0], WALK_S[1]);
-  }
-  function startSit() {
-    mode = 'sit';
-    timeLeft = rand(SIT_S[0], SIT_S[1]);
-  }
-
-  function tick(now) {
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
-
-    if (mode !== 'held' && !reduceMotion.matches) {
-      timeLeft -= dt;
-      if (mode === 'walk') {
-        const [dx, dy] = DIRS[dir];
-        x += dx * SPEED * dt;
-        y += dy * SPEED * dt;
-        stepClock += dt * 1000;
-        if (stepClock >= STEP_MS) { stepClock = 0; stepOn = !stepOn; }
-        const hitEdge = x <= 0 || x >= maxX() || y <= 0 || y >= maxY();
-        if (hitEdge) { x = clamp(x, 0, maxX()); y = clamp(y, 0, maxY()); }
-        if (hitEdge || timeLeft <= 0) {
-          if (Math.random() < SIT_CHANCE) startSit(); else startWalk();
+    const wander = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (drag) {
+        wasDrag = true;
+        cat.classList.remove('is-walking');
+      } else {
+        if (wasDrag) { wasDrag = false; startSit(); } // habis dijatuhkan: duduk sebentar / after a drop: sit a moment
+        if (!reduce.matches) {
+          timeLeft -= dt;
+          if (mode === 'walk') {
+            const p = pos(), [dx, dy] = DIRS[dir];
+            const nx = p.x + dx * SPEED * dt, ny = p.y + dy * SPEED * dt;
+            const hitEdge = nx <= 0 || nx >= maxX() || ny <= 0 || ny >= maxY();
+            place(nx, ny);
+            if (hitEdge || timeLeft <= 0) { if (Math.random() < SIT_CHANCE) startSit(); else startWalk(); }
+          } else if (timeLeft <= 0) {
+            startWalk();
+          }
         }
-      } else if (timeLeft <= 0) {
-        startWalk();
+        cat.classList.toggle('is-walking', mode === 'walk' && !reduce.matches && !cat.classList.contains('is-drop'));
       }
-    }
-    render();
-    requestAnimationFrame(tick);
-  }
-
-  function meow() {
-    cat.dataset.say = Math.random() < 0.5 ? 'meow!' : 'mew~';
-    cat.classList.add('is-meow');
-    clearTimeout(meowTimer);
-    meowTimer = setTimeout(() => cat.classList.remove('is-meow'), 900);
-  }
-
-  // Tap = mengeong (lalu duduk sebentar), tahan & geser = diangkat
-  // Tap = meow (then sit for a moment), press & drag = pick up
-  cat.addEventListener('pointerdown', (e) => {
-    if (e.button !== undefined && e.button !== 0) return;
-    e.preventDefault();
-    drag = { id: e.pointerId, dx: e.clientX - x, dy: e.clientY - y, sx: e.clientX, sy: e.clientY, moved: false };
-    cat.setPointerCapture(e.pointerId);
+      requestAnimationFrame(wander);
+    };
+    requestAnimationFrame(wander);
   });
-  cat.addEventListener('pointermove', (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    if (!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 4) {
-      drag.moved = true;
-      mode = 'held';
-      cat.classList.add('is-dragging');
-    }
-    if (drag.moved) {
-      x = clamp(e.clientX - drag.dx, 0, maxX());
-      y = clamp(e.clientY - drag.dy, 0, maxY());
-    }
-  });
-  const end = (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    try { cat.releasePointerCapture(e.pointerId); } catch (err) { /* abaikan / ignore */ }
-    const wasMoved = drag.moved;
-    drag = null;
-    cat.classList.remove('is-dragging');
-    if (wasMoved) {
-      sprite.classList.remove('is-drop');
-      void sprite.offsetWidth; // restart animasi jatuh / restart the drop animation
-      sprite.classList.add('is-drop');
-      dir = 'down';
-    } else {
-      meow();
-    }
-    startSit();
-  };
-  cat.addEventListener('pointerup', end);
-  cat.addEventListener('pointercancel', end);
-  sprite.addEventListener('animationend', () => sprite.classList.remove('is-drop'));
-
-  cat.tabIndex = 0;
-  cat.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); meow(); startSit(); }
-  });
-
-  // Jaga kucing tetap di dalam layar saat ukuran jendela berubah
-  // Keep the cat on screen when the window is resized
-  window.addEventListener('resize', () => { x = clamp(x, 0, maxX()); y = clamp(y, 0, maxY()); });
-
-  // Mulai di dekat pojok kiri bawah, duduk sebentar dulu
-  // Start near the bottom-left corner, sitting for a moment first
-  x = clamp(16, 0, maxX()); y = clamp(window.innerHeight - SIZE - 24, 0, maxY());
-  dir = 'right';
-  startSit();
-  requestAnimationFrame(tick);
 });
