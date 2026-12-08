@@ -347,6 +347,8 @@ main {
 .section--projects.is-active .projects-grid > .pop-in:nth-child(3) { animation-delay: 0.23s; }
 .section--projects.is-active .projects-grid > .pop-in:nth-child(4) { animation-delay: 0.32s; }
 .section--projects.is-active .projects-grid > .pop-in:nth-child(5) { animation-delay: 0.41s; }
+.section--projects.is-active .projects-grid > .pop-in:nth-child(6) { animation-delay: 0.50s; }
+.section--projects.is-active .projects-grid > .pop-in:nth-child(7) { animation-delay: 0.59s; }
 
 .section-inner {
   position: relative;
@@ -1566,6 +1568,9 @@ main {
 .project-card--purple  { background: var(--purple); border: 2px dashed var(--purple-deep); }
 .project-card--green   { background: var(--green); border: 2px dashed var(--green-deep); }
 .project-card--yellow  { background: var(--yellow); border: 2px dashed var(--yellow-deep); }
+/* Slot "coming soon" berwarna pink: dashed pakai --pink-deep (kartu pink yang sudah terisi tetap tanpa border) */
+/* Pink "coming soon" slot: dashed using --pink-deep (a filled pink card keeps no border) */
+.project-card--pink:not(.project-card--filled) { border: 2px dashed var(--pink-deep); }
 
 /* Kartu proyek asli (bukan placeholder "coming soon") */
 /* A real, filled-in project card (not a "coming soon" placeholder) */
@@ -1578,6 +1583,52 @@ main {
 }
 .project-card--filled:hover {
   box-shadow: 0 18px 34px -14px rgba(122, 92, 143, 0.4);
+}
+/* Preview halaman proyek: di atas kartu, dibingkai seperti jendela browser mini */
+/* Project page preview: at the top of the card, framed like a mini browser window */
+.project-preview {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: 0 8px 18px -10px rgba(74, 63, 85, 0.45);
+}
+/* Bar atas dengan 3 titik / Top bar with 3 dots */
+.project-preview::before {
+  content: "";
+  flex: none;
+  height: 20px;
+  background-color: var(--white);
+  background-image:
+    radial-gradient(circle 3px at 12px 50%, var(--pink-deep) 96%, transparent),
+    radial-gradient(circle 3px at 24px 50%, var(--yellow-deep) 96%, transparent),
+    radial-gradient(circle 3px at 36px 50%, var(--green-deep) 96%, transparent);
+  background-repeat: no-repeat;
+}
+.project-preview img {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  object-position: top;   /* GANTI DI SINI: bagian screenshot yang ditampilkan / which part of the screenshot is shown */
+  display: block;
+  transition: transform 0.5s ease;
+}
+.project-card:hover .project-preview img { transform: scale(1.05); }
+
+/* Ikon bulat menumpuk di sudut kiri bawah preview / Round icon overlaps the preview's bottom-left corner */
+.project-preview + .project-icon {
+  position: relative;
+  z-index: 1;
+  margin: -32px 0 0 12px;
+  box-shadow: 0 6px 14px -6px rgba(74, 63, 85, 0.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-preview img { transition: none; }
+  .project-card:hover .project-preview img { transform: none; }
 }
 .project-title { font-weight: 700; font-size: 1.02rem; color: var(--ink); }
 .project-desc {
@@ -1689,6 +1740,12 @@ main {
   .edu-grid { grid-template-columns: repeat(2, 1fr); }
   .skills-grid { grid-template-columns: repeat(2, 1fr); }
   .projects-grid { grid-template-columns: repeat(2, 1fr); }
+  /* 2 kolom: kartu terakhir yang sendirian di tengah / 2 columns: a lone last card is centered */
+  .projects-grid > .pop-in:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 8px);
+  }
 }
 
 @media (min-width: 860px) {
@@ -1718,6 +1775,9 @@ main {
   .edu-grid { grid-template-columns: repeat(4, 1fr); }
   .skills-grid { grid-template-columns: repeat(3, 1fr); }
   .projects-grid { grid-template-columns: repeat(3, 1fr); }
+  /* 3 kolom: kartu terakhir sendirian -> di kolom tengah / 3 columns: a lone last card goes to the middle column */
+  .projects-grid > .pop-in:last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; width: auto; }
+  .projects-grid > .pop-in:last-child:nth-child(3n + 1) { grid-column: 2; }
 
   /* Contact card sedikit lebih besar & lega di desktop — di mobile ukurannya
      sudah pas, jadi ini cuma berlaku mulai breakpoint ini ke atas. */

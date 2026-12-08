@@ -220,11 +220,12 @@ const i18n = {
   "hobby5": "Bermain Game", "hobby6": "Menulis Jurnal",
   "projects-kicker": "Proyek", "projects-h2": "Hal yang Telah Saya Buat",
   "projects-lead": "Ini sekilas dari sesuatu yang telah saya buat — lebih banyak lagi akan datang!",
-  "proj1-d": "Template website ulang tahun yang lucu dan interaktif — galeri foto, surat cinta, daftar alasan, dan confetti!",
   "proj2-d": "Website rental papan ucapan akrilik custom — pelanggan bisa memilih desain, mengubah tulisan dengan live preview, dan langsung booking lewat WhatsApp.",
   "proj3-d": "Sistem informasi pengajuan magang berbasis web untuk mahasiswa dan admin kampus, dari pengajuan sampai verifikasi dokumen.",
   "proj4-d": "Website eksplorasi pariwisata dan budaya Aceh yang menyediakan informasi tentang kuliner, budaya, destinasi wisata, serta berita dan cerita seputar Aceh.",
   "proj5-d": "Aplikasi presensi perkuliahan berbasis QR untuk Dosen dan Mahasiswa.",
+  "proj6-d": "Jelajahi kuliner, budaya, dan destinasi Sumatera Utara.",
+  "proj7-d": "Roadbook digital lima persinggahan di Sumatera Utara: Medan, Bukit Lawang, Tanah Karo, Danau Toba, dan Nias. Kuliner, budaya, cerita lokal, dan tips perjalanan.",
   "view-project": "Demo Live", "visit-github": "Repositori",
   "proj-soon": "Proyek segera hadir",
   "footer-name": "Portofolio Feliza.", "footer-copy": "Portofolio Pribadi."
@@ -290,19 +291,47 @@ document.addEventListener('DOMContentLoaded', () => {
 // =========================================================
 
 // =========================================================
-// PHOTO WIDGET — slider foto vertikal, bergeser ke bawah otomatis & terus-menerus.
-// Tidak berhenti saat di-hover. Jumlah foto = jumlah <img> di #photoSlider (index.html).
-// PHOTO WIDGET — vertical photo slider, slides downward automatically & non-stop.
-// Does not pause on hover. Photo count = number of <img> inside #photoSlider (index.html).
+// PHOTO WIDGET — slider foto vertikal, bergeser ke bawah otomatis & terus-menerus (tidak berhenti saat di-hover).
+// OTOMATIS: foto pertama = assets/widget.jpg (di index.html), lalu JS mencari assets/widget-2, widget-3, widget-4, ...
+// sampai nomor yang tidak ada. Jadi cukup taruh file baru di folder assets/, tanpa edit HTML.
+// PHOTO WIDGET — vertical photo slider, slides downward automatically & non-stop (does not pause on hover).
+// AUTOMATIC: photo 1 = assets/widget.jpg (in index.html), then JS looks for assets/widget-2, widget-3, widget-4, ...
+// until a number is missing. So just drop new files into assets/, no HTML edit needed.
 // =========================================================
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const track = document.getElementById('photoSlider');
   if (!track) return;
 
-  const HOLD_MS  = 3200;  // GANTI DI SINI: lama tiap foto tampil / how long each photo stays (ms)
-  const SLIDE_MS = 900;   // GANTI DI SINI: lama animasi geser / slide animation duration (ms)
+  const HOLD_MS    = 3200;  // GANTI DI SINI: lama tiap foto tampil / how long each photo stays (ms)
+  const SLIDE_MS   = 900;   // GANTI DI SINI: lama animasi geser / slide animation duration (ms)
+  const EXTS       = ['jpg', 'jpeg', 'png', 'webp'];  // GANTI DI SINI: ekstensi yang dicari / extensions to look for
+  const MAX_PHOTOS = 40;    // batas aman pencarian / safety cap for the search
 
+  // Cek apakah sebuah file gambar ada / Check whether an image file exists
+  const probe = (src) => new Promise((resolve) => {
+    const im = new Image();
+    im.onload = () => resolve(src);
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+
+  // Foto 1 dari HTML, lalu cari widget-2, widget-3, ... berurutan; berhenti di nomor pertama yang tidak ada
+  // (nomor harus berurutan, tidak boleh bolong)
+  // Photo 1 from the HTML, then look for widget-2, widget-3, ... in order; stop at the first missing number
+  // (numbers must be consecutive, no gaps)
   const photos = Array.from(track.querySelectorAll('img'));
+  const known = new Set(photos.map((p) => p.getAttribute('src')));
+  for (let i = 2; i <= MAX_PHOTOS; i++) {
+    const results = await Promise.all(EXTS.map((ext) => probe(`assets/widget-${i}.${ext}`)));
+    const found = results.find(Boolean);
+    if (!found) break;
+    if (known.has(found)) continue;
+    const img = document.createElement('img');
+    img.src = found;
+    img.alt = `Widget photo ${i}`;
+    photos.push(img);
+  }
+
   const n = photos.length;
   if (n < 2) return; // 1 foto saja = tidak perlu slider / a single photo needs no slider
 
