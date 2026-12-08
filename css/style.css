@@ -2958,13 +2958,6 @@ button:focus-visible,
     repeating-linear-gradient(45deg, rgba(74, 63, 85, 0.1) 0 8px, transparent 8px 16px),
     #d8d3e2;
 }
-.project-card:not(.project-card--filled) .project-icon svg { display: none; }
-.project-card:not(.project-card--filled) .project-icon::after {
-  content: "?";
-  font-family: var(--font-pixel);
-  font-size: 0.9rem;
-  color: var(--ink);
-}
 .project-card:not(.project-card--filled) p {
   font-family: var(--font-pixel);
   font-size: 0.62rem;
@@ -3097,3 +3090,38 @@ button:focus-visible,
   .blob, .polaroid, .id-card, .hud-lives i, .cat { animation: none !important; }
   .pixel-wipe { display: none; }
 }
+
+
+/* ---------- Hobbies: rak buku (tab Reading), kutipan, dan grid 5 ikon di mobile ---------- */
+.book-shelf { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 16px; }
+.book { margin: 0; width: 132px; }
+.book img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow-hard);
+  background: var(--ink);
+  transition: transform 0.1s steps(2), box-shadow 0.1s steps(2);
+}
+.book:hover img { transform: translate(-3px, -3px); box-shadow: 7px 7px 0 var(--ink); }
+.book figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; line-height: 1.25; }
+.book figcaption strong { font-size: 1rem; }
+.book figcaption span { font-size: 0.9rem; color: var(--ink-soft); }
+.section--hobbies .tab-panel .tp-quote { font-size: 1.3rem; line-height: 1.45; }
+.section--hobbies .tab-panel .tp-cite {
+  margin-top: 14px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+}
+@media (max-width: 859.98px) {
+  /* 5 ikon: yang terakhir (ganjil) di tengah / 5 icons: the odd last one is centered */
+  .section--hobbies .app-grid > .app-icon:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; }
+}
+
+/* Judul proyek sedikit turun karena ikon bulat sudah dihapus */
+.project-preview + .project-title { margin-top: 6px; }

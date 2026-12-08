@@ -243,7 +243,7 @@ const i18n = {
   "skill6-d": "Mau dan mampu mempelajari alat, teknologi, dan pendekatan baru saat menghadapi tantangan baru.",
   "hobbies-kicker": "Hobi", "hobbies-h2": "Minat Saya",
   "hobby1": "Membaca", "hobby2": "Musik", "hobby3": "Proyek Coding", "hobby4": "Sastra Inggris",
-  "hobby5": "Bermain Game", "hobby6": "Menulis Jurnal",
+  "hobby5": "Bermain Game",
   "projects-kicker": "Proyek", "projects-h2": "Hal yang Telah Saya Buat",
   "projects-lead": "Ini sekilas dari sesuatu yang telah saya buat — lebih banyak lagi akan datang!",
   "proj2-d": "Website rental papan ucapan akrilik custom — pelanggan bisa memilih desain, mengubah tulisan dengan live preview, dan langsung booking lewat WhatsApp.",
@@ -254,10 +254,9 @@ const i18n = {
   "proj7-d": "Roadbook digital lima persinggahan di Sumatera Utara: Medan, Bukit Lawang, Tanah Karo, Danau Toba, dan Nias. Kuliner, budaya, cerita lokal, dan tips perjalanan.",
   "view-project": "MAINKAN", "visit-github": "KODE",
   "proj-soon": "??? TERKUNCI",
-  "tp-reading-t": "Membaca", "tp-reading-d": "Sedang baca: (isi judul bukumu di sini). Saya suka cerita yang bikin berpikir, dan buku teknologi yang bikin semuanya masuk akal.",
-  "tp-english-t": "Sastra Inggris", "tp-english-d": "Latihan bahasa Inggris lewat novel, puisi, dan podcast. Kutipan favorit: (isi kutipan favoritmu di sini).",
-  "tp-gaming-t": "Bermain Game", "tp-gaming-d": "Game favorit: (isi daftar game-mu di sini). Game cozy dengan cerita kaya adalah zona nyamanku.",
-  "tp-journal-t": "Menulis Jurnal", "tp-journal-d": "Menulis ide, pencapaian kecil, dan pikiran acak. (Tambahkan satu kalimat tentang kebiasaan jurnalmu di sini).",
+  "tp-reading-t": "Membaca", "tp-reading-d": "Buku favorit:",
+  "tp-english-t": "Sastra Inggris", "tp-english-d": "“The mind is its own place, and in itself can make a heaven of hell, a hell of heaven.”",
+  "tp-gaming-t": "Bermain Game", "tp-gaming-d": "Game favorit: Minecraft",
   "footer-name": "Portofolio Feliza.", "footer-copy": "Portofolio Pribadi."
 };
 
