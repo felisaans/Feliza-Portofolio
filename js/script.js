@@ -772,3 +772,20 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(wander);
   });
 });
+
+// =========================================================
+// GAMING — skin Minecraft muncul / sembunyi saat ikon Minecraft diklik
+// GAMING — the Minecraft skin shows / hides when the Minecraft icon is clicked
+// =========================================================
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('mcToggle');
+  const skin = document.getElementById('mcSkin');
+  if (!btn || !skin) return;
+  btn.addEventListener('click', () => {
+    const show = skin.hidden;
+    skin.hidden = !show;
+    btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    skin.classList.remove('is-pop');
+    if (show) { void skin.offsetWidth; skin.classList.add('is-pop'); }
+  });
+});

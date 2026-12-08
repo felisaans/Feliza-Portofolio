@@ -368,16 +368,14 @@
               </div>
               <div class="tab-panel" data-panel="gaming">
                 <h3 data-i18n="tp-gaming-t">Gaming</h3>
+                <!-- Kartu pemain ala Minecraft: ikon game + skin dengan gamertag -->
+                <!-- Minecraft-style player card: game icon + skin with gamertag -->
                 <div class="gaming-row">
-                  <div class="game-fav">
-                    <!-- GANTI DI SINI: ikon game = assets/minecraft.svg -->
-                    <!-- REPLACE HERE: game icon = assets/minecraft.svg -->
-                    <img class="game-icon" src="assets/minecraft.svg" alt="Minecraft" />
-                    <p data-i18n="tp-gaming-d">Favorite game: Minecraft</p>
-                  </div>
-                  <!-- GANTI DI SINI: skin = assets/skin-felisa.png, gamertag = teks di .mc-tag -->
-                  <!-- REPLACE HERE: skin = assets/skin-felisa.png, gamertag = the text in .mc-tag -->
-                  <figure class="mc-skin">
+                  <!-- GANTI DI SINI: ikon game = assets/minecraft.svg -->
+                  <button type="button" class="game-icon-btn" id="mcToggle" aria-expanded="false" aria-controls="mcSkin" aria-label="Minecraft: klik untuk menampilkan skin / click to show the skin"><img class="game-icon" src="assets/minecraft.svg" alt="" /></button>
+                  <!-- GANTI DI SINI: skin = assets/skin-felisa.png, gamertag = teks di .mc-tag. Tersembunyi sampai ikon Minecraft diklik. -->
+                  <!-- REPLACE HERE: skin = assets/skin-felisa.png, gamertag = the text in .mc-tag. Hidden until the Minecraft icon is clicked. -->
+                  <figure class="mc-skin" id="mcSkin" hidden>
                     <figcaption class="mc-tag">felisaaa</figcaption>
                     <img src="assets/skin-felisa.png" alt="Minecraft skin of felisaaa" />
                   </figure>

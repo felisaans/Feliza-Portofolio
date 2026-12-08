@@ -3131,18 +3131,36 @@ button:focus-visible,
    Hobbies (desktop) — tab Coding Projects & Gaming
 ========================================================= */
 .section--hobbies .tab-panel[data-panel="coding"] .btn { margin-top: 4px; }
-.gaming-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 28px 40px; }
-.game-fav { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.game-icon {
-  width: 84px;
-  height: 84px;
-  display: block;
+.gaming-row {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 36px;
+  margin-top: 6px;
+  padding: 22px 34px 0;
+  background: var(--white);
   border: var(--bw) solid var(--ink);
   box-shadow: var(--shadow-hard);
+}
+.game-icon {
+  width: 96px;
+  height: 96px;
+  display: block;
+  align-self: center;
+  margin-bottom: 22px;
+  border: 3px solid var(--ink);
   background: #111;
-  image-rendering: pixelated;
 }
 .mc-skin { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+/* Rumput pixel di bawah skin / pixel grass under the skin */
+.mc-skin::after {
+  content: "";
+  width: 150px;
+  height: 22px;
+  margin: -2px -34px 0;
+  background:
+    linear-gradient(#5fa83a 0 10px, #7a5230 10px 100%);
+  border-top: 3px solid var(--ink);
+}
 .mc-skin img {
   height: 120px;
   width: auto;
@@ -3172,3 +3190,42 @@ button:focus-visible,
   50%  { background-position: 0 0;     transform: translateY(0); }
   75%  { background-position: -64px 0; transform: translateY(-4px); }
 }
+
+
+/* =========================================================
+   Hobbies (desktop) — tab Music: playlist lebih besar, foto lebih kecil
+   Hobbies (desktop) — Music tab: bigger playlist, smaller photo
+========================================================= */
+@media (min-width: 860px) {
+  .section--hobbies .phone-widgets {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); /* GANTI DI SINI: rasio playlist : foto / playlist : photo ratio */
+    gap: 26px;
+    min-height: 0;
+    padding: 26px;
+  }
+  /* Embed Spotify mode daftar lagu, dipotong tepat di tinggi kartunya supaya tidak ada ruang putih kosong */
+  /* Spotify track-list embed, cropped to the card's own height so there is no empty white area */
+  .section--hobbies .music-embed-frame { height: 200px; background: #121212; }
+  .section--hobbies .music-embed-frame iframe { height: 352px; }
+  .section--hobbies .music-widget-head { padding: 12px 16px 4px; }
+}
+
+/* Ikon Minecraft = tombol; klik untuk memunculkan / menyembunyikan skin */
+/* Minecraft icon = button; click to show / hide the skin */
+.game-icon-btn {
+  align-self: center;
+  margin-bottom: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+.game-icon-btn .game-icon { margin-bottom: 0; transition: transform 0.1s steps(2), box-shadow 0.1s steps(2); }
+.game-icon-btn:hover .game-icon,
+.game-icon-btn:focus-visible .game-icon { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+.game-icon-btn:active .game-icon { transform: translate(2px, 2px); box-shadow: none; }
+.mc-skin[hidden] { display: none; }
+.mc-skin.is-pop { animation: mcPop 0.3s steps(4) 1; }
+@keyframes mcPop { from { transform: translateY(14px) scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mc-skin.is-pop { animation: none; } }
