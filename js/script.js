@@ -155,6 +155,31 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(() => requestAnimationFrame(resetScroll));
   }
 
+  // Pindah section dengan transisi pixel wipe (dilewati kalau reduce-motion).
+  // Switch section with a pixel-wipe transition (skipped for reduce-motion).
+  const wipe = document.getElementById('pixelWipe');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let wiping = false;
+  function goTo(id) {
+    const current = document.querySelector('main .section.is-active');
+    if (!wipe || reduceMotion.matches || wiping || (current && current.id === id)) {
+      showSection(id, { focus: true });
+      return;
+    }
+    wiping = true;
+    wipe.classList.remove('is-out');
+    wipe.classList.add('is-in');
+    setTimeout(() => {
+      showSection(id, { focus: true });
+      wipe.classList.remove('is-in');
+      wipe.classList.add('is-out');
+      setTimeout(() => {
+        wipe.classList.remove('is-out');
+        wiping = false;
+      }, 250);
+    }, 250);
+  }
+
   // Cegat semua link internal (#id) supaya ganti section, bukan scroll browser
   // Intercept every internal (#id) link so it swaps sections instead of scrolling
   jumpLinks.forEach((link) => {
@@ -163,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      showSection(id, { focus: true });
+      goTo(id);
     });
   });
 
@@ -181,7 +206,8 @@ const i18n = {
   "nav-education": "Pendidikan", "nav-skills": "Keahlian", "nav-hobbies": "Hobi", "nav-projects": "Proyek",
   "skip": "Lewati ke konten",
   "lang-hint": "switch back to english",
-  "home-cta": "Lihat Profil", "home-caption": "it's me!",
+  "home-cta": "TEKAN START", "home-caption": "PLAYER 1",
+  "hud-stage": "PILIH STAGE", "here": "KAMU DI SINI",
   "home-major": "Mahasiswi Teknik Informatika",
   "home-univ": "Universitas Jabal Ghafur (UNIGHA)",
   "profile-kicker": "Profil", "profile-h2": "Tentang Saya",
@@ -195,7 +221,7 @@ const i18n = {
   "profile-p3": "Saya sangat tertarik pada pengembangan web, pemrograman, pemecahan masalah, dan sisi kreatif dari teknologi. Saya suka membangun proyek bukan cuma agar berfungsi, tapi juga untuk memahami cara kerjanya di balik layar dan bagaimana bisa dibuat lebih baik. Belakangan ini saya mulai menjelajahi lebih banyak bidang komputasi sambil mengerjakan proyek sendiri dan perlahan menemukan bagian teknologi mana yang paling saya sukai.",
   "profile-p5": "Saya masih terus belajar dan mencari arah untuk mengembangkan kemampuan saya, tapi saya tahu saya ingin terus berkarya, berkembang, dan menantang diri sendiri. Di luar coding, biasanya saya belajar hal baru, dengerin playlist favorit, atau merencanakan proyek kecil berikutnya. Halaman ini adalah rumah kecil untuk semua itu — jangan sungkan untuk lihat-lihat!",
   "profile-p4": "Saya juga sedang mengembangkan hal di luar coding: kemampuan bahasa Inggris saya. Saya ingin lebih baik dalam mendengar, berbicara, dan mengungkapkan pikiran secara alami. Bagi saya, belajar bahasa Inggris bukan cuma soal grammar atau kosakata — tapi soal bisa berkomunikasi dengan percaya diri, mengakses lebih banyak ilmu, dan terhubung dengan orang di luar lingkungan saya.",
-  "contact-kicker": "Kontak", "contact-h2": "Mari Terhubung!",
+  "contact-kicker": "Kontak", "contact-h2": "PLAYER 2 BERGABUNG!",
   "contact-lead": "Punya pertanyaan, ide proyek, atau cuma mau say hi? Hubungi saya di sini:",
   "back": "Kembali", "next": "Berikutnya",
   "edu-kicker": "Pendidikan", "edu-h2": "Perjalanan Pendidikan Saya",
@@ -226,8 +252,12 @@ const i18n = {
   "proj5-d": "Aplikasi presensi perkuliahan berbasis QR untuk Dosen dan Mahasiswa.",
   "proj6-d": "Jelajahi kuliner, budaya, dan destinasi Sumatera Utara.",
   "proj7-d": "Roadbook digital lima persinggahan di Sumatera Utara: Medan, Bukit Lawang, Tanah Karo, Danau Toba, dan Nias. Kuliner, budaya, cerita lokal, dan tips perjalanan.",
-  "view-project": "Demo Live", "visit-github": "Repositori",
-  "proj-soon": "Proyek segera hadir",
+  "view-project": "MAINKAN", "visit-github": "KODE",
+  "proj-soon": "??? TERKUNCI",
+  "tp-reading-t": "Membaca", "tp-reading-d": "Sedang baca: (isi judul bukumu di sini). Saya suka cerita yang bikin berpikir, dan buku teknologi yang bikin semuanya masuk akal.",
+  "tp-english-t": "Sastra Inggris", "tp-english-d": "Latihan bahasa Inggris lewat novel, puisi, dan podcast. Kutipan favorit: (isi kutipan favoritmu di sini).",
+  "tp-gaming-t": "Bermain Game", "tp-gaming-d": "Game favorit: (isi daftar game-mu di sini). Game cozy dengan cerita kaya adalah zona nyamanku.",
+  "tp-journal-t": "Menulis Jurnal", "tp-journal-d": "Menulis ide, pencapaian kecil, dan pikiran acak. (Tambahkan satu kalimat tentang kebiasaan jurnalmu di sini).",
   "footer-name": "Portofolio Feliza.", "footer-copy": "Portofolio Pribadi."
 };
 
@@ -454,4 +484,228 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   refreshHintVisibility();
+});
+
+
+// =========================================================
+// HOBBIES (desktop) — jendela retro dengan tab. Klik tab = ganti isi panel.
+// Cuma ada satu iframe Spotify di halaman, jadi tidak ada audio yang bentrok.
+// Di HP (Game Boy) CSS menyembunyikan panel tab, jadi blok ini tidak terlihat efeknya.
+// HOBBIES (desktop) — retro window with tabs. Clicking a tab swaps the panel.
+// There is only one Spotify iframe on the page, so audio can never clash.
+// On phones (Game Boy) CSS hides the tab panels, so this block has no visible effect.
+// =========================================================
+document.addEventListener('DOMContentLoaded', () => {
+  const tabs = Array.from(document.querySelectorAll('.section--hobbies .app-icon[data-tab]'))
+    .filter((t) => t.dataset.tab !== 'coding'); // "coding" = link ke #projects, bukan panel
+  const musicPanel = document.querySelector('.section--hobbies .phone-widgets');
+  const panels = Array.from(document.querySelectorAll('.section--hobbies .tab-panel'));
+  if (!tabs.length || !musicPanel) return;
+
+  function selectTab(name) {
+    tabs.forEach((t) => {
+      const on = t.dataset.tab === name;
+      t.classList.toggle('is-tab-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    musicPanel.classList.toggle('is-tab-hidden', name !== 'music');
+    panels.forEach((p) => p.classList.toggle('is-active', p.dataset.panel === name));
+  }
+
+  tabs.forEach((t) => {
+    t.addEventListener('click', () => selectTab(t.dataset.tab));
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectTab(t.dataset.tab); }
+    });
+  });
+  selectTab('music'); // tab awal / default tab
+});
+
+// =========================================================
+// DUA KUCING PIXEL — hitam & putih, bisa di-drag & drop ke mana saja di layar.
+// Sprite digambar dari peta karakter 16x16 (3 frame: idle, kedip + ekor, diangkat).
+// Posisi terakhir disimpan di localStorage (kalau tersedia).
+// Keyboard: fokus ke kucing, lalu tekan tombol panah untuk menggeser.
+// TWO PIXEL CATS — black & white, drag & drop anywhere on screen.
+// Sprites are drawn from 16x16 character maps (3 frames: idle, blink + tail, held).
+// The last position is kept in localStorage (when available).
+// Keyboard: focus a cat, then use the arrow keys to move it.
+// =========================================================
+document.addEventListener('DOMContentLoaded', () => {
+  // . = kosong, O = garis tepi, F = badan, P = telinga dalam, E = mata, N = hidung, M = mulut
+  const FRAMES = [
+    [ // 0 idle, ekor naik / idle, tail up
+      '................',
+      '..OO........OO..',
+      '..OPO......OPO..',
+      '..OPPOOOOOOPPO..',
+      '..OFFFFFFFFFFO..',
+      '.OFFFFFFFFFFFFO.',
+      '.OFFEEFFFFEEFFO.',
+      '.OFFEEFFFFEEFFO.',
+      '.OFFFFFNNFFFFFO.',
+      '.OFFFFFFFFFFFFO.',
+      '..OFFFFFFFFFFO..',
+      '..OOFFFFFFFFOO.O',
+      '..OFFFFFFFFFFO.O',
+      '..OFFFFFFFFFFOOO',
+      '..OFFOFFFFOFFO..',
+      '..OOOOOOOOOOOO..'
+    ],
+    [ // 1 kedip, ekor turun / blink, tail down
+      '................',
+      '..OO........OO..',
+      '..OPO......OPO..',
+      '..OPPOOOOOOPPO..',
+      '..OFFFFFFFFFFO..',
+      '.OFFFFFFFFFFFFO.',
+      '.OFFFFFFFFFFFFO.',
+      '.OFFOOFFFFOOFFO.',
+      '.OFFFFFNNFFFFFO.',
+      '.OFFFFFFFFFFFFO.',
+      '..OFFFFFFFFFFO..',
+      '..OOFFFFFFFFOO..',
+      '..OFFFFFFFFFFO..',
+      '..OFFFFFFFFFFOO.',
+      '..OFFOFFFFOFFO.O',
+      '..OOOOOOOOOOOOOO'
+    ],
+    [ // 2 diangkat: mata lebar, mulut, kaki menggantung / held: wide eyes, mouth, dangling paws
+      '................',
+      '..OO........OO..',
+      '..OPO......OPO..',
+      '..OPPOOOOOOPPO..',
+      '..OFFFFFFFFFFO..',
+      '.OFFFFFFFFFFFFO.',
+      '.OFEEFFFFFFEEFO.',
+      '.OFEEFFFFFFEEFO.',
+      '.OFFFFFNNFFFFFO.',
+      '.OFFFFFMMFFFFFO.',
+      '..OFFFFFFFFFFO..',
+      '..OOFFFFFFFFOO..',
+      '..OFFFFFFFFFFO..',
+      '..OFFFFFFFFFFO..',
+      '..OFFOFFFFOFFO..',
+      '..OO.OO..OO.OO..'
+    ]
+  ];
+  const PALETTES = {
+    black: { O: '#14101a', F: '#2d2735', P: '#ff9fc0', E: '#ffe27a', N: '#ff9fc0', M: '#ff6f9c' },
+    white: { O: '#4a3f55', F: '#ffffff', P: '#ffc6da', E: '#4a3f55', N: '#ff9fc0', M: '#ff6f9c' }
+  };
+
+  function spriteSheet(pal) {
+    let rects = '';
+    FRAMES.forEach((rows, f) => {
+      rows.forEach((row, y) => {
+        let x = 0;
+        while (x < 16) {
+          const c = row[x];
+          if (c === '.') { x++; continue; }
+          let e = x;
+          while (e < 16 && row[e] === c) e++;
+          rects += `<rect x="${f * 16 + x}" y="${y}" width="${e - x}" height="1" fill="${pal[c]}"/>`;
+          x = e;
+        }
+      });
+    });
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16" shape-rendering="crispEdges">${rects}</svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  }
+
+  const SIZE = 64;
+  const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* abaikan / ignore */ } }
+  };
+
+  document.querySelectorAll('.cat').forEach((cat, i) => {
+    const kind = cat.dataset.cat;
+    const key = 'cat-pos-' + kind;
+    cat.style.backgroundImage = spriteSheet(PALETTES[kind]);
+    cat.dataset.say = kind === 'black' ? 'meow!' : 'mew~';
+    cat.tabIndex = 0;
+
+    const maxX = () => Math.max(0, window.innerWidth - SIZE);
+    const maxY = () => Math.max(0, window.innerHeight - SIZE);
+    const place = (x, y) => {
+      cat.style.left = clamp(x, 0, maxX()) + 'px';
+      cat.style.top = clamp(y, 0, maxY()) + 'px';
+    };
+    const pos = () => ({ x: parseFloat(cat.style.left) || 0, y: parseFloat(cat.style.top) || 0 });
+
+    // Posisi awal: pojok bawah (hitam kiri, putih kanan), atau posisi tersimpan
+    // Initial spot: bottom corners (black left, white right), or the saved spot
+    const saved = store.get(key);
+    if (saved && typeof saved.rx === 'number') place(saved.rx * maxX(), saved.ry * maxY());
+    else place(kind === 'black' ? 16 : window.innerWidth - SIZE - 16, window.innerHeight - SIZE - 24 - i * 0);
+
+    const save = () => {
+      const p = pos();
+      store.set(key, { rx: maxX() ? p.x / maxX() : 0, ry: maxY() ? p.y / maxY() : 0 }); // relatif, tahan resize / relative, survives resize
+    };
+
+    let drag = null;
+    let meowTimer = 0;
+
+    cat.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      const p = pos();
+      drag = { id: e.pointerId, dx: e.clientX - p.x, dy: e.clientY - p.y, sx: e.clientX, sy: e.clientY, moved: false };
+      cat.setPointerCapture(e.pointerId);
+      cat.classList.remove('is-drop');
+      cat.classList.add('is-dragging');
+    });
+    cat.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 4) drag.moved = true;
+      place(e.clientX - drag.dx, e.clientY - drag.dy);
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      cat.releasePointerCapture(e.pointerId);
+      cat.classList.remove('is-dragging');
+      void cat.offsetWidth; // restart animasi jatuh / restart the drop animation
+      cat.classList.add('is-drop');
+      if (!drag.moved) {
+        // Tap tanpa geser = kucing mengeong / a tap without moving = the cat meows
+        cat.classList.add('is-meow');
+        clearTimeout(meowTimer);
+        meowTimer = setTimeout(() => cat.classList.remove('is-meow'), 900);
+      } else {
+        save();
+      }
+      drag = null;
+    };
+    cat.addEventListener('pointerup', end);
+    cat.addEventListener('pointercancel', end);
+    cat.addEventListener('animationend', (e) => { if (e.animationName === 'catDrop') cat.classList.remove('is-drop'); });
+
+    // Keyboard
+    cat.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 64 : 16;
+      const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      if (moves[e.key]) {
+        e.preventDefault();
+        const p = pos();
+        place(p.x + moves[e.key][0], p.y + moves[e.key][1]);
+        save();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        cat.classList.add('is-meow');
+        clearTimeout(meowTimer);
+        meowTimer = setTimeout(() => cat.classList.remove('is-meow'), 900);
+      }
+    });
+
+    // Jaga kucing tetap di dalam layar saat ukuran jendela berubah
+    // Keep the cat on screen when the window is resized
+    window.addEventListener('resize', () => {
+      const s = store.get(key);
+      if (s && typeof s.rx === 'number') place(s.rx * maxX(), s.ry * maxY());
+      else { const p = pos(); place(p.x, p.y); }
+    });
+  });
 });

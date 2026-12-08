@@ -6,10 +6,11 @@
   <title>Feliza Aziva — Portfolio</title>
   <meta name="description" content="Personal portfolio of Feliza Aziva — Informatics Engineering student." />
  
-  <!-- Google Fonts: Quicksand -->
+  <!-- Google Fonts: Pixelify Sans (teks panjang/UI), VT323 (terminal/mono), Press Start 2P (judul & label kecil) -->
+  <!-- Google Fonts: Pixelify Sans (long text/UI), VT323 (terminal/mono), Press Start 2P (headings & small labels) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -25,6 +26,11 @@
   ==================================================== -->
   <header class="site-header" id="site-header">
     <div class="nav-inner">
+      <!-- HUD game: label "stage select" + nyawa hiasan / game HUD: "stage select" label + decorative lives -->
+      <div class="hud" aria-hidden="true">
+        <span class="hud-label" data-i18n="hud-stage">STAGE SELECT</span>
+        <span class="hud-lives"><i></i><i></i><i></i></span>
+      </div>
       <nav class="primary-nav" id="primaryNav" aria-label="Main navigation / Navigasi utama">
         <ul>
           <li><button id="langToggle" class="lang-toggle" type="button" aria-label="Switch language / Ganti bahasa">EN</button></li>
@@ -62,7 +68,7 @@
             <div class="polaroid-photo">
             <img src="assets/photo.png" alt="Feliza Aziva photo">
             </div>
-            <span class="polaroid-caption" data-i18n="home-caption">It's me! </span>
+            <span class="polaroid-caption" data-i18n="home-caption">PLAYER 1</span>
           </div>
         </div>
 
@@ -71,9 +77,8 @@
           <p class="home-subtitle" data-i18n="home-major">Informatics Engineering Student</p>
           <p class="home-subtitle" data-i18n="home-univ">Jabal Ghafur University (UNIGHA)</p>
           <p class="home-quote typing" data-i18n="home-quote">"you're the CSS to my HTML &gt;&lt;"</p>
-          <br>
           <a href="#profile" class="btn btn-primary">
-            <span data-i18n="home-cta">View Profile</span>
+            <span data-i18n="home-cta">PRESS START</span>
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
           </a>
         </div>
@@ -220,6 +225,12 @@
             <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.7A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.5 2.9c0 5.7-8.5 10.8-8.5 10.8Z"/></svg>
           </span>
 
+          <!-- Title bar jendela retro (tampil di desktop saja) / retro window title bar (desktop only) -->
+          <div class="tab-window-bar" aria-hidden="true">
+            <span class="tab-window-title">HOBBIES.EXE</span>
+            <span class="tab-window-btns"><i>_</i><i>□</i><i>×</i></span>
+          </div>
+
           <div class="phone-topbar" aria-hidden="true">
             <span class="phone-cam"></span>
             <span class="phone-speaker"></span>
@@ -227,19 +238,19 @@
 
           <div class="phone-screen">
             <div class="app-grid">
-              <div class="app-icon pop-in">
+              <div class="app-icon pop-in" data-tab="reading" role="tab" tabindex="0">
                 <span class="app-icon-tile app-icon-tile--pink">
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a5 5 0 0 0-5-2H3v14h4a5 5 0 0 1 5 2 5 5 0 0 1 5-2h4V4h-4a5 5 0 0 0-5 2Z"/><path d="M12 6v14"/></svg>
                 </span>
                 <span data-i18n="hobby1">Reading</span>
               </div>
-              <div class="app-icon pop-in">
+              <div class="app-icon pop-in" data-tab="music" role="tab" tabindex="0">
                 <span class="app-icon-tile app-icon-tile--blue">
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                 </span>
                 <span data-i18n="hobby2">Music</span>
               </div>
-              <a href="#projects" aria-label="View projects / Lihat proyek" class="app-icon pop-in">
+              <a href="#projects" aria-label="View projects / Lihat proyek" class="app-icon pop-in" data-tab="coding">
                 <span class="app-icon-tile app-icon-tile--mint">
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m8 6-6 6 6 6"/>
@@ -248,19 +259,19 @@
                 </span>
                 <span data-i18n="hobby3">Coding Projects</span>
               </a>
-              <div class="app-icon pop-in">
+              <div class="app-icon pop-in" data-tab="english" role="tab" tabindex="0">
                 <span class="app-icon-tile app-icon-tile--yellow">
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18 14.5 14.5 0 0 1 0-18Z"/></svg>
                 </span>
                 <span data-i18n="hobby4">English Literature</span>
               </div>
-              <div class="app-icon pop-in">
+              <div class="app-icon pop-in" data-tab="gaming" role="tab" tabindex="0">
                 <span class="app-icon-tile app-icon-tile--purple">
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="20" height="10" rx="5"/><path d="M7 11v4"/><path d="M5 13h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
                 </span>
                 <span data-i18n="hobby5">Gaming</span>
               </div>
-              <div class="app-icon pop-in">
+              <div class="app-icon pop-in" data-tab="journal" role="tab" tabindex="0">
                 <span class="app-icon-tile app-icon-tile--green">
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12l4 4v12H4Z"/><path d="M16 4v4h4"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>
                 </span>
@@ -269,7 +280,7 @@
             </div>
 
             <!-- Kolom widget: music widget + photo widget / Widgets column: music widget + photo widget -->
-            <div class="phone-widgets">
+            <div class="phone-widgets" data-panel="music">
             <!-- ===============================================
                  MUSIC WIDGET — nama playlist + Spotify Embed (streaming online)
                  MUSIC WIDGET — playlist name + Spotify Embed (online streaming)
@@ -326,6 +337,29 @@
               </div>
             </div>
             </div>
+
+            <!-- ===============================================
+                 PANEL TAB (desktop saja) — isi singkat, GANTI DI SINI sesuai kamu
+                 TAB PANELS (desktop only) — short placeholders, REPLACE HERE with your own
+            ================================================ -->
+            <div class="tab-panels">
+              <div class="tab-panel" data-panel="reading">
+                <h3 data-i18n="tp-reading-t">Reading</h3>
+                <p data-i18n="tp-reading-d">Currently reading: (put your book title here). I love stories that make me think, and tech books that make things click.</p>
+              </div>
+              <div class="tab-panel" data-panel="english">
+                <h3 data-i18n="tp-english-t">English Literature</h3>
+                <p data-i18n="tp-english-d">Practicing English through novels, poems, and podcasts. Favorite quote: (put your favorite quote here).</p>
+              </div>
+              <div class="tab-panel" data-panel="gaming">
+                <h3 data-i18n="tp-gaming-t">Gaming</h3>
+                <p data-i18n="tp-gaming-d">Favorite games: (put your game list here). Cozy, story-rich games are my comfort zone.</p>
+              </div>
+              <div class="tab-panel" data-panel="journal">
+                <h3 data-i18n="tp-journal-t">Journaling</h3>
+                <p data-i18n="tp-journal-d">Writing down ideas, small wins, and random thoughts. (Add a line about your journaling habit here).</p>
+              </div>
+            </div>
         </div>
 
           <a class="phone-home" href="#home" aria-label="Kembali ke Home / Back to Home"></a>
@@ -359,6 +393,7 @@
           <div class="edu-step pop-in">
             <span class="edu-step-dot" aria-hidden="true"></span>
           <div class="edu-card edu-card--pink">
+            <span class="edu-lvl"><span data-i18n="lvl">LEVEL</span> 1</span>
             <span class="edu-icon">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 8-4v6"/><path d="M6 10.5V15c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg>
             </span>
@@ -374,6 +409,7 @@
         <div class="edu-step pop-in">
             <span class="edu-step-dot" aria-hidden="true"></span>
           <div class="edu-card edu-card--blue">
+            <span class="edu-lvl"><span data-i18n="lvl">LEVEL</span> 2</span>
             <span class="edu-icon">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 8-4v6"/><path d="M6 10.5V15c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg>
             </span>
@@ -389,6 +425,7 @@
       <div class="edu-step pop-in">
             <span class="edu-step-dot" aria-hidden="true"></span>
           <div class="edu-card edu-card--mint">
+            <span class="edu-lvl"><span data-i18n="lvl">LEVEL</span> 3</span>
             <span class="edu-icon">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 8-4v6"/><path d="M6 10.5V15c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg>
             </span>
@@ -402,6 +439,8 @@
       <div class="edu-step pop-in edu-step--current">
         <span class="edu-step-dot edu-step-dot--current" aria-hidden="true"></span>
           <div class="edu-card edu-card--yellow edu-card--current">
+            <span class="edu-lvl"><span data-i18n="lvl">LEVEL</span> 4</span>
+            <span class="edu-here" data-i18n="here">YOU ARE HERE</span>
             <span class="edu-icon">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5-10 4.5-10-4.5Z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9.5V16"/></svg>
             </span>
@@ -438,12 +477,14 @@
 
         <!-- GANTI DI SINI: sesuaikan daftar skill dengan kemampuanmu -->
         <!-- REPLACE HERE: adjust this skill list to match your own skills -->
+        <!-- XP bar: ubah angka --xp (0-10) dan teks LV sesuai kemampuanmu yang sebenarnya / edit --xp (0-10) and the LV text to match your real level -->
         <div class="skills-grid">
           <div class="pop-in">
   <div class="skill-card skill-card--pink">
               <span class="skill-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/></svg></span>
               <h3 data-i18n="skill1-t">Web Development</h3>
               <p data-i18n="skill1-d">Basic knowledge of HTML, CSS, and JavaScript for building simple, responsive, and interactive web pages.</p>
+              <div class="xp"><span class="xp-label">LV 5/10</span><span class="xp-bar" style="--xp:5" role="img" aria-label="Level 5 of 10"></span></div>
             </div>
           </div>
           <div class="pop-in">
@@ -451,6 +492,7 @@
               <span class="skill-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18 14.5 14.5 0 0 1 0-18Z"/></svg></span>
               <h3 data-i18n="skill2-t">Communication</h3>
               <p data-i18n="skill2-d">Basic English communication skills, with the ability to understand technical information and communicate ideas clearly in written and spoken English.</p>
+              <div class="xp"><span class="xp-label">LV 7/10</span><span class="xp-bar" style="--xp:7" role="img" aria-label="Level 7 of 10"></span></div>
             </div>
           </div>
           <div class="pop-in">
@@ -458,6 +500,7 @@
               <span class="skill-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg></span>
               <h3 data-i18n="skill3-t">Microsoft Office / Google Workspace</h3>
               <p data-i18n="skill3-d">Basic proficiency in Microsoft Office and Google Workspace for creating documents, presentations, spreadsheets, and managing files.</p>
+              <div class="xp"><span class="xp-label">LV 7/10</span><span class="xp-bar" style="--xp:7" role="img" aria-label="Level 7 of 10"></span></div>
             </div>
           </div>
           <div class="pop-in">
@@ -465,6 +508,7 @@
               <span class="skill-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>
               <h3 data-i18n="skill4-t">Git / Version Control</h3>
               <p data-i18n="skill4-d">Basic understanding of Git and GitHub for managing project files and tracking changes.</p>
+              <div class="xp"><span class="xp-label">LV 5/10</span><span class="xp-bar" style="--xp:5" role="img" aria-label="Level 5 of 10"></span></div>
             </div>
           </div>
           <div class="pop-in">
@@ -472,6 +516,7 @@
               <span class="skill-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3Z"/></svg></span>
               <h3 data-i18n="skill5-t">Problem Solving</h3>
               <p data-i18n="skill5-d">Able to analyze problems, think logically, and find practical solutions to challenges.</p>
+              <div class="xp"><span class="xp-label">LV 7/10</span><span class="xp-bar" style="--xp:7" role="img" aria-label="Level 7 of 10"></span></div>
             </div>
           </div>
           <div class="pop-in">
@@ -479,6 +524,7 @@
               <span class="skill-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></span>
               <h3 data-i18n="skill6-t">Adaptability</h3>
               <p data-i18n="skill6-d">Willing and able to learn new tools, technologies, and approaches when facing new challenges.</p>
+              <div class="xp"><span class="xp-label">LV 8/10</span><span class="xp-bar" style="--xp:8" role="img" aria-label="Level 8 of 10"></span></div>
             </div>
           </div>
         </div>
@@ -530,11 +576,11 @@
               <p class="project-desc" data-i18n="proj2-d">Custom acrylic greeting board rental website. Customers can select a design, customize the wording with a live preview, and instantly book their rental via WhatsApp.</p>
               <div class="project-card-links">
                 <a class="project-link" href="https://felisaans.github.io/Moment-and-Co./" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="view-project">Live Demo</span>
+                  <span data-i18n="view-project">PLAY</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
                 <a class="github-link" href="https://github.com/felisaans/Moment-and-Co." target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="visit-github">Repository</span>
+                  <span data-i18n="visit-github">SOURCE</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
               </div>
@@ -554,11 +600,11 @@
               <p class="project-desc" data-i18n="proj5-d">A QR-based attendance system for college lecture and students.</p>
               <div class="project-card-links">
                 <a class="project-link" href="https://felisaans.github.io/presensi-digital/" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="view-project">Live Demo</span>
+                  <span data-i18n="view-project">PLAY</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
                 <a class="github-link" href="https://github.com/felisaans/presensi-digital/" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="visit-github">Repository</span>
+                  <span data-i18n="visit-github">SOURCE</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
               </div>
@@ -578,11 +624,11 @@
               <p class="project-desc" data-i18n="proj3-d">Web-based internship application system for students and campus admins, covering everything from submission to document verification.</p>
               <div class="project-card-links">
                 <a class="project-link" href="https://felisaans.github.io/SIMAG/" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="view-project">Live Demo</span>
+                  <span data-i18n="view-project">PLAY</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
                 <a class="github-link" href="https://github.com/felisaans/SIMAG" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="visit-github">Repository</span>
+                  <span data-i18n="visit-github">SOURCE</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
               </div>
@@ -602,11 +648,11 @@
               <p class="project-desc" data-i18n="proj4-d">A tourism and cultural exploration website for Aceh that provides information about culinary delights, culture, tourist destinations, and news and stories about Aceh.</p>
               <div class="project-card-links">
                 <a class="project-link" href="https://aceh-discovery.site.je/" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="view-project">Live Demo</span>
+                  <span data-i18n="view-project">PLAY</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
                 <a class="github-link" href="https://github.com/felisaans/aceh-discovery" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="visit-github">Repository</span>
+                  <span data-i18n="visit-github">SOURCE</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
               </div>
@@ -626,11 +672,11 @@
               <p class="project-desc" data-i18n="proj6-d">Explore the culinary scene, culture, and destinations of North Sumatra.</p>
               <div class="project-card-links">
                 <a class="project-link" href="https://northsumatra-discovery.site.je/" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="view-project">Live Demo</span>
+                  <span data-i18n="view-project">PLAY</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
                 <a class="github-link" href="https://github.com/felisaans/north-sumatra-discovery" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="visit-github">Repository</span>
+                  <span data-i18n="visit-github">SOURCE</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
               </div>
@@ -650,11 +696,11 @@
               <p class="project-desc" data-i18n="proj7-d">A digital roadbook of five stops in North Sumatra: Medan, Bukit Lawang, Tanah Karo, Lake Toba, and Nias. Food, culture, local stories, and travel tips.</p>
               <div class="project-card-links">
                 <a class="project-link" href="https://singgah-lah.ct.ws/" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="view-project">Live Demo</span>
+                  <span data-i18n="view-project">PLAY</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
                 <a class="github-link" href="https://github.com/felisaans/singgah-lah" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="visit-github">Repository</span>
+                  <span data-i18n="visit-github">SOURCE</span>
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                 </a>
               </div>
@@ -666,7 +712,7 @@
               <span class="project-icon">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               </span>
-              <p data-i18n="proj-soon">Project coming soon</p>
+              <p data-i18n="proj-soon">??? LOCKED</p>
             </div>
           </div>
         </div>
@@ -692,7 +738,7 @@
 
       <div class="section-inner">
         <p class="section-kicker" data-i18n="contact-kicker">Contact</p>
-        <h2 data-i18n="contact-h2">Let's Connect!</h2>
+        <h2 data-i18n="contact-h2">PLAYER 2 JOINED!</h2>
         <p class="section-lead" data-i18n="contact-lead">Got a question, a project idea, or just want to say hi? Reach me here:</p>
 
         <ul class="contact-list">
@@ -773,6 +819,14 @@
       </div>
     </div>
   </footer>
+
+  <!-- Transisi pixel wipe antar section / pixel-wipe transition between sections -->
+  <div class="pixel-wipe" id="pixelWipe" aria-hidden="true"></div>
+
+  <!-- Dua kucing pixel yang bisa di-drag & drop (digambar oleh js/script.js) -->
+  <!-- Two pixel cats you can drag & drop anywhere (drawn by js/script.js) -->
+  <div class="cat" id="catBlack" data-cat="black" role="img" aria-label="Black pixel cat, drag me" title="meow!"></div>
+  <div class="cat" id="catWhite" data-cat="white" role="img" aria-label="White pixel cat, drag me" title="mew!"></div>
 
   <script src="js/script.js"></script>
 </body>
