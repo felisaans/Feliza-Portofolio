@@ -250,7 +250,7 @@
                 </span>
                 <span data-i18n="hobby2">Music</span>
               </div>
-              <a href="#projects" aria-label="View projects / Lihat proyek" class="app-icon pop-in" data-tab="coding">
+              <div class="app-icon pop-in" data-tab="coding" role="tab" tabindex="0">
                 <span class="app-icon-tile app-icon-tile--mint">
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m8 6-6 6 6 6"/>
@@ -258,7 +258,7 @@
                   </svg>
                 </span>
                 <span data-i18n="hobby3">Coding Projects</span>
-              </a>
+              </div>
               <div class="app-icon pop-in" data-tab="english" role="tab" tabindex="0">
                 <span class="app-icon-tile app-icon-tile--yellow">
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18 14.5 14.5 0 0 1 0-18Z"/></svg>
@@ -283,7 +283,7 @@
               <!-- Nama playlist: teks tetap / Fixed playlist name -->
               <div class="music-widget-head">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                <span>felisa's playlist</span>
+                <span>my playlist</span>
               </div>
 
               <!-- Player: Spotify Embed resmi (mode pendek / compact, tinggi 152 — diatur di css/style.css). Judul, artis, play/pause,
@@ -298,7 +298,7 @@
                 <iframe
                   id="musicSpotifyEmbed"
                   src="https://open.spotify.com/embed/playlist/5g0C6GyZJM1Yw7WCERMiye?utm_source=generator&theme=0"
-                  title="felisa's playlist — Spotify player"
+                  title="my playlist — Spotify player"
                   width="100%"
                   height="152"
                   frameborder="0"
@@ -339,7 +339,7 @@
             <div class="tab-panels">
               <div class="tab-panel" data-panel="reading">
                 <h3 data-i18n="tp-reading-t">Reading</h3>
-                <p data-i18n="tp-reading-d">Favorite books:</p>
+                <p data-i18n="tp-reading-d">My Big 3:</p>
                 <div class="book-shelf">
                   <figure class="book">
                     <img src="assets/books/the-secret-history.jpg" alt="Cover of The Secret History by Donna Tartt" loading="lazy" />
@@ -360,9 +360,28 @@
                 <p class="tp-quote" data-i18n="tp-english-d">“The mind is its own place, and in itself can make a heaven of hell, a hell of heaven.”</p>
                 <p class="tp-cite">— John Milton</p>
               </div>
+              <div class="tab-panel" data-panel="coding">
+                <h3 data-i18n="hobby3">Coding Projects</h3>
+                <!-- Mengarah ke section #projects (ditangani js/script.js seperti link internal lain) -->
+                <!-- Goes to the #projects section (handled by js/script.js like any other internal link) -->
+                <a href="#projects" class="btn btn-primary"><span data-i18n="see-projects">see projects →</span></a>
+              </div>
               <div class="tab-panel" data-panel="gaming">
                 <h3 data-i18n="tp-gaming-t">Gaming</h3>
-                <p data-i18n="tp-gaming-d">Favorite game: Minecraft</p>
+                <div class="gaming-row">
+                  <div class="game-fav">
+                    <!-- GANTI DI SINI: ikon game = assets/minecraft.svg -->
+                    <!-- REPLACE HERE: game icon = assets/minecraft.svg -->
+                    <img class="game-icon" src="assets/minecraft.svg" alt="Minecraft" />
+                    <p data-i18n="tp-gaming-d">Favorite game: Minecraft</p>
+                  </div>
+                  <!-- GANTI DI SINI: skin = assets/skin-felisa.png, gamertag = teks di .mc-tag -->
+                  <!-- REPLACE HERE: skin = assets/skin-felisa.png, gamertag = the text in .mc-tag -->
+                  <figure class="mc-skin">
+                    <figcaption class="mc-tag">felisaaa</figcaption>
+                    <img src="assets/skin-felisa.png" alt="Minecraft skin of felisaaa" />
+                  </figure>
+                </div>
               </div>
             </div>
         </div>
@@ -807,10 +826,9 @@
   <!-- Transisi pixel wipe antar section / pixel-wipe transition between sections -->
   <div class="pixel-wipe" id="pixelWipe" aria-hidden="true"></div>
 
-  <!-- Dua kucing pixel yang bisa di-drag & drop (digambar oleh js/script.js) -->
-  <!-- Two pixel cats you can drag & drop anywhere (drawn by js/script.js) -->
-  <div class="cat" id="catBlack" data-cat="black" role="img" aria-label="Black pixel cat, drag me" title="meow!"></div>
-  <div class="cat" id="catWhite" data-cat="white" role="img" aria-label="White pixel cat, drag me" title="mew!"></div>
+  <!-- Satu kucing pixel hitam-putih yang jalan-jalan bebas (atas/bawah/kiri/kanan) & sesekali duduk (digambar oleh js/script.js) -->
+  <!-- One black & white pixel cat that wanders freely (up/down/left/right) & sometimes sits (drawn by js/script.js) -->
+  <div class="cat" id="pixelCat" role="img" aria-label="Black and white pixel cat" title="meow!"><span class="cat-sprite"></span></div>
 
   <script src="js/script.js"></script>
 </body>

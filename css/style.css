@@ -1349,10 +1349,10 @@ main {
 ========================================================= */
 
 /* Mobile (< 860px): layar HP jadi kolom — app-grid di atas, embed Spotify di bawah.
-   Khusus HP: tanpa kartu putih & tanpa label "felisa's playlist", jarak dirapatkan supaya mock terlihat seperti iPhone.
+   Khusus HP: tanpa kartu putih & tanpa label "my playlist", jarak dirapatkan supaya mock terlihat seperti iPhone.
    Versi desktop (>= 860px) TIDAK terpengaruh blok ini.
    Mobile (< 860px): the phone screen becomes a column — app-grid on top, Spotify embed below.
-   Phone only: no white card & no "felisa's playlist" label, tighter spacing so the mock looks like an iPhone.
+   Phone only: no white card & no "my playlist" label, tighter spacing so the mock looks like an iPhone.
    The desktop version (>= 860px) is NOT affected by this block. */
 @media (max-width: 859.98px) {
   .section--hobbies .phone-screen {
@@ -3021,7 +3021,7 @@ button:focus-visible,
 @keyframes wipeIn  { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes wipeOut { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
 
-/* ---------- Dua kucing pixel (drag & drop) ---------- */
+/* ---------- Kucing pixel hitam-putih (jalan-jalan, bisa di-drag) ---------- */
 .cat {
   position: fixed;
   left: 0;
@@ -3029,37 +3029,36 @@ button:focus-visible,
   width: 64px;
   height: 64px;
   z-index: 450;
-  background-repeat: no-repeat;
-  background-size: 192px 64px;
-  background-position: 0 0;
-  image-rendering: pixelated;
   cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  animation: catIdle 1.6s steps(1) infinite;
 }
-.cat[data-cat="white"] { animation-delay: -0.8s; }
+.cat-sprite {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 512px 64px; /* 8 frame x 64px */
+  background-position: 0 0;
+  image-rendering: pixelated;
+  transform: scaleX(var(--flip, 1)); /* menghadap kiri = dibalik / facing left = mirrored */
+}
 .cat::after {
   content: "";
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: -5px;
+  left: 12px;
+  right: 12px;
+  bottom: -2px;
   height: 6px;
   background: rgba(74, 63, 85, 0.28);
   z-index: -1;
 }
 .cat:focus-visible { outline-offset: 4px; }
-.cat.is-dragging {
-  cursor: grabbing;
-  animation: none;
-  background-position: -128px 0;
-  transform: translateY(-8px);
-}
-.cat.is-dragging::after { left: 18px; right: 18px; bottom: -13px; opacity: 0.6; }
-.cat.is-drop { animation: catDrop 0.3s steps(3) 1; }
+.cat.is-dragging { cursor: grabbing; }
+.cat.is-dragging .cat-sprite { transform: translateY(-8px); }
+.cat.is-dragging::after { left: 20px; right: 20px; bottom: -10px; opacity: 0.6; }
+.cat-sprite.is-drop { animation: catDrop 0.3s steps(3) 1; }
 .cat.is-meow::before {
   content: attr(data-say);
   position: absolute;
@@ -3076,14 +3075,10 @@ button:focus-visible,
   font-size: 0.5rem;
   color: var(--ink);
 }
-@keyframes catIdle {
-  0%   { background-position: 0 0; }
-  50%  { background-position: -64px 0; }
-}
 @keyframes catDrop {
-  0%   { transform: translateY(-8px); }
-  50%  { transform: translateY(2px); }
-  100% { transform: translateY(0); }
+  0%   { transform: translateY(-8px) scaleX(var(--flip, 1)); }
+  50%  { transform: translateY(2px) scaleX(var(--flip, 1)); }
+  100% { transform: translateY(0) scaleX(var(--flip, 1)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3125,3 +3120,86 @@ button:focus-visible,
 
 /* Judul proyek sedikit turun karena ikon bulat sudah dihapus */
 .project-preview + .project-title { margin-top: 6px; }
+
+
+/* =========================================================
+   Hobbies (desktop) — tab Music: playlist + foto sama tinggi
+   Hobbies (desktop) — Music tab: playlist + photo at equal height
+========================================================= */
+@media (min-width: 860px) {
+  /* Playlist: embed mode besar (daftar lagu terlihat) / big embed mode (track list visible) */
+  .section--hobbies .music-embed-frame { height: 352px; }
+  .section--hobbies .music-embed { padding: 10px 12px 14px; }
+  .section--hobbies .music-widget-head {
+    padding: 10px 14px;
+    gap: 10px;
+    background: var(--purple-pale);
+    border-bottom: var(--bw) solid var(--ink);
+    font-size: 0.58rem;
+  }
+  .section--hobbies .music-widget-head span { font-family: var(--font-pixel); }
+
+  /* Dua kolom setinggi sama; foto mengisi seluruh tinggi kolom */
+  /* Two equal-height columns; the photo fills the whole column height */
+  .section--hobbies .phone-widgets {
+    align-items: stretch;
+    min-height: 0;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  }
+  .section--hobbies .photo-widget {
+    display: flex;
+    flex-direction: column;
+    min-height: 300px;
+    padding: 8px;
+  }
+  .section--hobbies .photo-widget-frame {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 0;
+    border: 3px solid var(--ink);
+    /* Latar pixel kalau foto belum ada / pixel backdrop while a photo is missing */
+    background-color: var(--pink);
+    background-image:
+      linear-gradient(45deg, rgba(255, 255, 255, 0.35) 25%, transparent 25% 75%, rgba(255, 255, 255, 0.35) 75%),
+      linear-gradient(45deg, rgba(255, 255, 255, 0.35) 25%, transparent 25% 75%, rgba(255, 255, 255, 0.35) 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 12px 12px;
+  }
+  .section--hobbies .photo-slider img { object-position: center 30%; }
+}
+
+/* =========================================================
+   Hobbies (desktop) — tab Coding Projects & Gaming
+========================================================= */
+.section--hobbies .tab-panel[data-panel="coding"] .btn { margin-top: 4px; }
+.gaming-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 28px 40px; }
+.game-fav { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.game-icon {
+  width: 84px;
+  height: 84px;
+  display: block;
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow-hard);
+  background: #111;
+  image-rendering: pixelated;
+}
+.mc-skin { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.mc-skin img {
+  height: 120px;
+  width: auto;
+  display: block;
+  image-rendering: pixelated;
+  filter: drop-shadow(3px 3px 0 rgba(74, 63, 85, 0.35));
+}
+/* Name tag ala Minecraft: kotak gelap transparan + teks putih di atas kepala */
+/* Minecraft-style name tag: translucent dark box + white text above the head */
+.mc-tag {
+  padding: 2px 8px 0;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
