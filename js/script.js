@@ -740,6 +740,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const open = Object.keys(DIRS).filter((d) => room[d] > 80);
       const pool = open.length ? open : Object.keys(DIRS);
       dir = pool[Math.floor(Math.random() * pool.length)];
+      // Kadang sengaja menghampiri kucing satu lagi / sometimes head for the other cat on purpose
+      const other = document.getElementById(cat.id === 'catBlack' ? 'catWhite' : 'catBlack');
+      if (other && Math.random() < 0.3) {
+        const dx = (parseFloat(other.style.left) || 0) - p.x, dy = (parseFloat(other.style.top) || 0) - p.y;
+        dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      }
       mode = 'walk';
       timeLeft = rand(WALK_S[0], WALK_S[1]);
     };
@@ -753,7 +759,16 @@ document.addEventListener('DOMContentLoaded', () => {
         cat.classList.remove('is-walking');
       } else {
         if (wasDrag) { wasDrag = false; startSit(); } // habis dijatuhkan: duduk sebentar / after a drop: sit a moment
-        if (!reduce.matches) {
+        if (cat._hold > 0) {
+          // Lagi "bermesraan" dengan kucing lain: diam di tempat, lalu pergi menjauh
+          // Busy being cute with the other cat: stay put, then wander off
+          cat._hold -= dt;
+          if (cat._hold <= 0) {
+            cat.classList.remove('is-happy');
+            if (cat._away) { dir = cat._away; cat._away = null; mode = 'walk'; timeLeft = rand(2, 3.5); }
+            else startSit();
+          }
+        } else if (!reduce.matches) {
           timeLeft -= dt;
           if (mode === 'walk') {
             const p = pos(), [dx, dy] = DIRS[dir];
@@ -765,7 +780,7 @@ document.addEventListener('DOMContentLoaded', () => {
             startWalk();
           }
         }
-        cat.classList.toggle('is-walking', mode === 'walk' && !reduce.matches && !cat.classList.contains('is-drop'));
+        cat.classList.toggle('is-walking', mode === 'walk' && !(cat._hold > 0) && !reduce.matches && !cat.classList.contains('is-drop'));
       }
       requestAnimationFrame(wander);
     };
@@ -788,4 +803,71 @@ document.addEventListener('DOMContentLoaded', () => {
     skin.classList.remove('is-pop');
     if (show) { void skin.offsetWidth; skin.classList.add('is-pop'); }
   });
+});
+
+// =========================================================
+// DUA KUCING BERTEMU — kalau saling dekat: berhenti, loncat-loncat senang,
+// mengeong bareng, hati-hati pixel melayang, lalu pergi ke arah berlawanan.
+// TWO CATS MEET — when they get close: stop, hop happily, meow together,
+// pixel hearts float up, then wander off in opposite directions.
+// =========================================================
+document.addEventListener('DOMContentLoaded', () => {
+  const a = document.getElementById('catBlack');
+  const b = document.getElementById('catWhite');
+  if (!a || !b) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const NEAR = 78;         // GANTI DI SINI: jarak "dekat" / "close" distance (px, antar titik tengah)
+  const COOLDOWN_MS = 9000; // jeda sebelum bisa bermesraan lagi / pause before they can do it again
+  const HOLD_S = 2.8;      // lama bermesraan / how long it lasts (s)
+  let cooldownUntil = performance.now() + 4000;
+
+  const heartSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" shape-rendering="crispEdges">' +
+    '<path fill="#14101a" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/>' +
+    '<path fill="#ff6f9c" d="M1 1h1v1h1V1h1v1h1V1h1v1H5v1H4v1H3V3H2V2H1z"/></svg>';
+  const heartUrl = `url("data:image/svg+xml,${encodeURIComponent(heartSvg)}")`;
+
+  function popHeart(x, y, delay) {
+    const h = document.createElement('i');
+    h.className = 'cat-heart';
+    h.style.left = x + 'px';
+    h.style.top = y + 'px';
+    h.style.backgroundImage = heartUrl;
+    h.style.animationDelay = delay + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1700 + delay * 1000);
+  }
+
+  const center = (el) => ({
+    x: (parseFloat(el.style.left) || 0) + 32,
+    y: (parseFloat(el.style.top) || 0) + 32
+  });
+  const busy = (el) => el.classList.contains('is-dragging') || el._hold > 0;
+
+  function check(now) {
+    if (now > cooldownUntil && !busy(a) && !busy(b)) {
+      const ca = center(a), cb = center(b);
+      if (Math.hypot(ca.x - cb.x, ca.y - cb.y) < NEAR) {
+        cooldownUntil = now + COOLDOWN_MS;
+        const leftOne = ca.x <= cb.x ? a : b, rightOne = leftOne === a ? b : a;
+        [a, b].forEach((c) => {
+          c._hold = HOLD_S;
+          c.classList.remove('is-walking');
+          c.classList.add('is-happy');
+        });
+        leftOne._away = 'left';
+        rightOne._away = 'right';
+        a.dataset.say = 'meow!'; b.dataset.say = 'mew~';
+        [a, b].forEach((c) => c.classList.add('is-meow'));
+        setTimeout(() => [a, b].forEach((c) => c.classList.remove('is-meow')), 1400);
+        const mx = (ca.x + cb.x) / 2 - 12, my = Math.min(ca.y, cb.y) - 70; // di atas balon "meow" / above the meow bubbles
+        popHeart(mx - 14, my, 0);
+        popHeart(mx + 10, my - 6, 0.45);
+        popHeart(mx - 2, my - 2, 0.9);
+        popHeart(mx + 18, my + 4, 1.4);
+      }
+    }
+    requestAnimationFrame(check);
+  }
+  requestAnimationFrame(check);
 });

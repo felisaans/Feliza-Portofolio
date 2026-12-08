@@ -3229,3 +3229,32 @@ button:focus-visible,
 .mc-skin.is-pop { animation: mcPop 0.3s steps(4) 1; }
 @keyframes mcPop { from { transform: translateY(14px) scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mc-skin.is-pop { animation: none; } }
+
+/* Kucing senang: loncat-loncat kecil, ganti frame (ekor naik-turun) */
+/* Happy cats: little hops, swapping frames (tail up / down) */
+.cat.is-happy { animation: catHappy 0.5s steps(1) infinite; }
+@keyframes catHappy {
+  0%   { background-position: 0 0;     transform: translateY(0); }
+  25%  { background-position: -64px 0; transform: translateY(-12px); }
+  50%  { background-position: 0 0;     transform: translateY(0); }
+  75%  { background-position: -64px 0; transform: translateY(-12px); }
+}
+/* Hati pixel melayang ke atas / Pixel hearts floating up */
+.cat-heart {
+  position: fixed;
+  z-index: 460;
+  width: 28px;
+  height: 24px;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+  animation: catHeart 1.5s steps(8) forwards;
+}
+@keyframes catHeart {
+  0%   { opacity: 0; transform: translateY(8px) scale(0.6); }
+  15%  { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-46px) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) { .cat.is-happy, .cat-heart { animation: none; } }
